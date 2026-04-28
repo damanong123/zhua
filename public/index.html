@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教育资源评审系统 - 登录</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <h1>教育资源评审系统</h1>
+            
+            <div class="role-tabs">
+                <button class="role-tab-btn active" data-role="expert">
+                    <span class="role-icon">👨‍🏫</span>
+                    <span>专家登录</span>
+                </button>
+                <button class="role-tab-btn" data-role="admin">
+                    <span class="role-icon">👤</span>
+                    <span>管理员登录</span>
+                </button>
+            </div>
+            
+            <div id="expert-section" class="role-section active">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="expert-login">登录</button>
+                    <button class="tab-btn" data-tab="expert-register">注册</button>
+                </div>
+                
+                <div id="expert-login-form" class="form-container active">
+                    <form id="expertLoginForm">
+                        <div class="form-group">
+                            <label for="expert-login-username">用户名</label>
+                            <input type="text" id="expert-login-username" name="username" required placeholder="请输入用户名">
+                        </div>
+                        <div class="form-group">
+                            <label for="expert-login-password">密码</label>
+                            <input type="password" id="expert-login-password" name="password" required placeholder="请输入密码">
+                        </div>
+                        <div class="message" id="expert-login-message"></div>
+                        <button type="submit" class="btn btn-primary btn-block">登录</button>
+                    </form>
+                    <div class="tips">
+                        <p>专家需注册后等待管理员审核</p>
+                        <p>审核通过后方可登录</p>
+                    </div>
+                </div>
+                
+                <div id="expert-register-form" class="form-container">
+                    <form id="expertRegisterForm">
+                        <div class="form-group">
+                            <label for="register-username">用户名 *</label>
+                            <input type="text" id="register-username" name="username" required placeholder="请输入用户名">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-password">密码 *</label>
+                            <input type="password" id="register-password" name="password" required placeholder="请输入密码（至少6位）">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-confirm-password">确认密码 *</label>
+                            <input type="password" id="register-confirm-password" name="confirmPassword" required placeholder="请再次输入密码">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-name">姓名 *</label>
+                            <input type="text" id="register-name" name="name" required placeholder="请输入真实姓名">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-email">邮箱 *</label>
+                            <input type="email" id="register-email" name="email" required placeholder="请输入邮箱地址">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-phone">手机号</label>
+                            <input type="tel" id="register-phone" name="phone" placeholder="请输入11位手机号（可选）" maxlength="11">
+                            <small class="form-hint">如填写，请输入11位纯数字手机号</small>
+                        </div>
+                        <div class="message" id="register-message"></div>
+                        <button type="submit" class="btn btn-primary btn-block">注册</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div id="admin-section" class="role-section">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="admin-login">登录</button>
+                </div>
+                
+                <div id="admin-login-form" class="form-container active">
+                    <form id="adminLoginForm">
+                        <div class="form-group">
+                            <label for="admin-login-username">用户名</label>
+                            <input type="text" id="admin-login-username" name="username" required placeholder="请输入管理员用户名">
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-login-password">密码</label>
+                            <input type="password" id="admin-login-password" name="password" required placeholder="请输入管理员密码">
+                        </div>
+                        <div class="message" id="admin-login-message"></div>
+                        <button type="submit" class="btn btn-primary btn-block">登录</button>
+                    </form>
+                    <div class="tips">
+                        <p>管理员账号无需注册</p>
+                        <p>默认账号: admin / admin</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+</body>
+</html>

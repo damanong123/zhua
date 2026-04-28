@@ -1,10 +1,34 @@
 const API_BASE = '/api';
 
 document.addEventListener('DOMContentLoaded', function() {
+    initRoleTabs();
     initTabs();
-    initLoginForm();
+    initLoginForms();
     initRegisterForm();
 });
+
+function initRoleTabs() {
+    const roleTabBtns = document.querySelectorAll('.role-tab-btn');
+    const roleSections = document.querySelectorAll('.role-section');
+    
+    roleTabBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const targetRole = this.dataset.role;
+            
+            roleTabBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            roleSections.forEach(section => {
+                section.classList.remove('active');
+                if (section.id === `${targetRole}-section`) {
+                    section.classList.add('active');
+                }
+            });
+            
+            clearMessages();
+        });
+    });
+}
 
 function initTabs() {
     const tabBtns = document.querySelectorAll('.tab-btn');
@@ -14,10 +38,13 @@ function initTabs() {
         btn.addEventListener('click', function() {
             const targetTab = this.dataset.tab;
             
-            tabBtns.forEach(b => b.classList.remove('active'));
+            const parentSection = this.closest('.role-section');
+            parentSection.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('active');
+            });
             this.classList.add('active');
             
-            formContainers.forEach(container => {
+            parentSection.querySelectorAll('.form-container').forEach(container => {
                 container.classList.remove('active');
                 if (container.id === `${targetTab}-form`) {
                     container.classList.add('active');
@@ -29,18 +56,21 @@ function initTabs() {
     });
 }
 
-function initLoginForm() {
-    const form = document.getElementById('loginForm');
-    const messageEl = document.getElementById('login-message');
+function initLoginForms() {
+    const expertLoginForm = document.getElementById('expertLoginForm');
+    const expertMessageEl = document.getElementById('expert-login-message');
     
-    form.addEventListener('submit', async function(e) {
+    const adminLoginForm = document.getElementById('adminLoginForm');
+    const adminMessageEl = document.getElementById('admin-login-message');
+    
+    expertLoginForm.addEventListener('submit', async function(e) {
         e.preventDefault();
         
-        const username = document.getElementById('login-username').value.trim();
-        const password = document.getElementById('login-password').value;
+        const username = document.getElementById('expert-login-username').value.trim();
+        const password = document.getElementById('expert-login-password').value;
         
         if (!username || !password) {
-            showMessage(messageEl, '请输入用户名和密码', 'error');
+            showMessage(expertMessageEl, '请输入用户名和密码', 'error');
             return;
         }
         
@@ -56,31 +86,82 @@ function initLoginForm() {
             const data = await response.json();
             
             if (response.ok) {
+                if (data.user.role !== 'expert') {
+                    showMessage(expertMessageEl, '该账号不是专家账号，请切换到管理员登录', 'error');
+                    return;
+                }
+                
                 localStorage.setItem('token', data.token);
                 localStorage.setItem('user', JSON.stringify(data.user));
                 
-                showMessage(messageEl, '登录成功，正在跳转...', 'success');
+                showMessage(expertMessageEl, '登录成功，正在跳转...', 'success');
                 
                 setTimeout(() => {
-                    if (data.user.role === 'admin') {
-                        window.location.href = 'admin.html';
-                    } else if (data.user.role === 'expert') {
-                        window.location.href = 'expert.html';
-                    }
+                    window.location.href = 'expert.html';
                 }, 1000);
             } else {
-                showMessage(messageEl, data.error || '登录失败', 'error');
+                showMessage(expertMessageEl, data.error || '登录失败', 'error');
             }
         } catch (error) {
             console.error('登录错误:', error);
-            showMessage(messageEl, '网络错误，请稍后重试', 'error');
+            showMessage(expertMessageEl, '网络错误，请稍后重试', 'error');
+        }
+    });
+    
+    adminLoginForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const username = document.getElementById('admin-login-username').value.trim();
+        const password = document.getElementById('admin-login-password').value;
+        
+        if (!username || !password) {
+            showMessage(adminMessageEl, '请输入用户名和密码', 'error');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`${API_BASE}/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                if (data.user.role !== 'admin') {
+                    showMessage(adminMessageEl, '该账号不是管理员账号，请切换到专家登录', 'error');
+                    return;
+                }
+                
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                
+                showMessage(adminMessageEl, '登录成功，正在跳转...', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = 'admin.html';
+                }, 1000);
+            } else {
+                showMessage(adminMessageEl, data.error || '登录失败', 'error');
+            }
+        } catch (error) {
+            console.error('登录错误:', error);
+            showMessage(adminMessageEl, '网络错误，请稍后重试', 'error');
         }
     });
 }
 
 function initRegisterForm() {
-    const form = document.getElementById('registerForm');
+    const form = document.getElementById('expertRegisterForm');
     const messageEl = document.getElementById('register-message');
+    const phoneInput = document.getElementById('register-phone');
+    
+    phoneInput.addEventListener('input', function(e) {
+        this.value = this.value.replace(/[^\d]/g, '');
+    });
     
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
@@ -113,6 +194,19 @@ function initRegisterForm() {
             return;
         }
         
+        if (phone) {
+            if (phone.length !== 11) {
+                showMessage(messageEl, '手机号必须为11位数字', 'error');
+                return;
+            }
+            
+            const phoneRegex = /^1\d{10}$/;
+            if (!phoneRegex.test(phone)) {
+                showMessage(messageEl, '请输入有效的手机号（必须为11位纯数字）', 'error');
+                return;
+            }
+        }
+        
         try {
             const response = await fetch(`${API_BASE}/register`, {
                 method: 'POST',
@@ -131,7 +225,7 @@ function initRegisterForm() {
             const data = await response.json();
             
             if (response.ok) {
-                showMessage(messageEl, data.message + ' 请切换到登录页面试试', 'success');
+                showMessage(messageEl, data.message + ' 请等待管理员审核', 'success');
                 form.reset();
             } else {
                 showMessage(messageEl, data.error || '注册失败', 'error');

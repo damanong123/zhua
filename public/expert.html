@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教育资源评审系统 - 专家</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="admin-container">
+        <header class="header">
+            <div class="header-content">
+                <h1>教育资源评审系统 - 专家评审</h1>
+                <div class="user-info">
+                    <span id="expert-name">专家</span>
+                    <button class="btn btn-secondary" id="logout-btn">退出登录</button>
+                </div>
+            </div>
+        </header>
+        
+        <nav class="sidebar">
+            <ul class="nav-menu">
+                <li class="nav-item active" data-section="dashboard">
+                    <span>评审工作台</span>
+                </li>
+                <li class="nav-item" data-section="tasks">
+                    <span>评审任务</span>
+                </li>
+            </ul>
+        </nav>
+        
+        <main class="main-content">
+            <section id="dashboard-section" class="content-section active">
+                <h2>评审工作台</h2>
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-info">
+                            <h3 id="stat-total">0</h3>
+                            <p>总任务数</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-info">
+                            <h3 id="stat-pending">0</h3>
+                            <p>待评审</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <h3 id="stat-completed">0</h3>
+                            <p>已完成</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="tasks-section" class="content-section">
+                <div class="section-header">
+                    <h2>评审任务</h2>
+                    <div class="filter-tabs">
+                        <button class="filter-btn active" data-filter="all">全部</button>
+                        <button class="filter-btn" data-filter="assigned">待评审</button>
+                        <button class="filter-btn" data-filter="reviewed">已完成</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>项目名称</th>
+                                <th>提交人</th>
+                                <th>评审状态</th>
+                                <th>分配时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tasks-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <div id="review-modal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>项目评审</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="project-detail">
+                    <h4 id="review-project-title"></h4>
+                    <div class="detail-row">
+                        <span class="label">提交人：</span>
+                        <span id="review-project-submitter"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">项目描述：</span>
+                        <span id="review-project-description"></span>
+                    </div>
+                    <div class="detail-row" id="review-files-row" style="display: none;">
+                        <span class="label">附件：</span>
+                        <span id="review-project-files"></span>
+                    </div>
+                </div>
+                
+                <hr style="margin: 20px 0;">
+                
+                <form id="review-form">
+                    <div class="form-group">
+                        <label>评审结果 *</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="reviewResult" value="pass" required>
+                                <span>通过</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="reviewResult" value="fail" required>
+                                <span>不通过</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="review-comment">评审意见</label>
+                        <textarea id="review-comment" name="reviewComment" rows="4" placeholder="请输入评审意见（可选）"></textarea>
+                    </div>
+                    <div class="message" id="review-message"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="review-cancel">取消</button>
+                <button class="btn btn-primary" id="review-submit">提交评审</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="view-modal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>评审详情</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="view-detail-content">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close-btn">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/expert.js"></script>
+</body>
+</html>

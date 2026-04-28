@@ -26,6 +26,9 @@
                 <li class="nav-item" data-section="tasks">
                     <span>评审任务</span>
                 </li>
+                <li class="nav-item" data-section="submit">
+                    <span>提交项目</span>
+                </li>
             </ul>
         </nav>
         
@@ -81,6 +84,42 @@
                         <tbody id="tasks-table-body">
                         </tbody>
                     </table>
+                </div>
+            </section>
+            
+            <section id="submit-section" class="content-section">
+                <h2>提交评审项目</h2>
+                <div class="form-card">
+                    <form id="submit-project-form">
+                        <div class="form-group">
+                            <label for="project-title">项目名称 *</label>
+                            <input type="text" id="project-title" name="title" required placeholder="请输入项目名称">
+                        </div>
+                        <div class="form-group">
+                            <label for="project-submitter">提交人 *</label>
+                            <input type="text" id="project-submitter" name="submitter" required placeholder="请输入提交人姓名">
+                        </div>
+                        <div class="form-group">
+                            <label for="project-description">项目描述 *</label>
+                            <textarea id="project-description" name="description" rows="5" required placeholder="请详细描述项目内容"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="project-files">上传文件</label>
+                            <div class="file-upload-area" id="file-upload-area">
+                                <input type="file" id="project-files" name="files" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.rar">
+                                <div class="upload-hint">
+                                    <p>点击或拖拽文件到此处上传</p>
+                                    <small>支持 PDF、Word、PPT、Excel、压缩包等格式</small>
+                                </div>
+                            </div>
+                            <div class="file-list" id="file-list"></div>
+                        </div>
+                        <div class="message" id="submit-message"></div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">提交项目</button>
+                            <button type="reset" class="btn btn-secondary">重置</button>
+                        </div>
+                    </form>
                 </div>
             </section>
         </main>

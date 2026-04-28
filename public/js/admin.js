@@ -6,7 +6,6 @@ let expertsData = [];
 let projectsData = [];
 let currentFilter = 'all';
 let currentProjectId = null;
-let selectedFiles = [];
 
 document.addEventListener('DOMContentLoaded', function() {
     checkAuth();
@@ -76,7 +75,6 @@ function initEventListeners() {
         });
     });
     
-    initSubmitForm();
     initAssignModal();
     initDetailModal();
 }
@@ -390,7 +388,16 @@ function showAssignModal(projectId) {
     document.getElementById('assign-project-title').textContent = project.title;
     
     const select = document.getElementById('assign-expert');
-    const approvedExperts = expertsData.filter(e => e.status === 'approved');
+    let approvedExperts = expertsData.filter(e => e.status === 'approved');
+    
+    if (project.submitterId) {
+        approvedExperts = approvedExperts.filter(e => e.id !== project.submitterId);
+    }
+    
+    if (approvedExperts.length === 0) {
+        alert('没有可分配的专家。注意：不能将项目分配给提交该项目的专家。');
+        return;
+    }
     
     select.innerHTML = '<option value="">请选择专家</option>';
     approvedExperts.forEach(expert => {
@@ -456,100 +463,6 @@ function initAssignModal() {
     });
 }
 
-function initSubmitForm() {
-    const form = document.getElementById('submit-project-form');
-    const fileInput = document.getElementById('project-files');
-    const fileListEl = document.getElementById('file-list');
-    const messageEl = document.getElementById('submit-message');
-    
-    fileInput.addEventListener('change', function(e) {
-        const files = Array.from(e.target.files);
-        selectedFiles = files;
-        
-        if (files.length > 0) {
-            fileListEl.innerHTML = files.map((file, index) => `
-                <div class="file-item">
-                    <span>
-                        <span class="file-name">${escapeHtml(file.name)}</span>
-                        <span class="file-size">(${formatFileSize(file.size)})</span>
-                    </span>
-                    <button type="button" class="remove-btn" data-index="${index}">&times;</button>
-                </div>
-            `).join('');
-        } else {
-            fileListEl.innerHTML = '';
-        }
-    });
-    
-    fileListEl.addEventListener('click', function(e) {
-        if (e.target.classList.contains('remove-btn')) {
-            const index = parseInt(e.target.dataset.index);
-            selectedFiles.splice(index, 1);
-            
-            const dt = new DataTransfer();
-            selectedFiles.forEach(file => dt.items.add(file));
-            fileInput.files = dt.files;
-            
-            if (selectedFiles.length > 0) {
-                fileListEl.innerHTML = selectedFiles.map((file, i) => `
-                    <div class="file-item">
-                        <span>
-                            <span class="file-name">${escapeHtml(file.name)}</span>
-                            <span class="file-size">(${formatFileSize(file.size)})</span>
-                        </span>
-                        <button type="button" class="remove-btn" data-index="${i}">&times;</button>
-                    </div>
-                `).join('');
-            } else {
-                fileListEl.innerHTML = '';
-            }
-        }
-    });
-    
-    form.addEventListener('submit', async function(e) {
-        e.preventDefault();
-        
-        const formData = new FormData(form);
-        
-        if (selectedFiles.length > 0) {
-            formData.delete('files');
-            selectedFiles.forEach(file => {
-                formData.append('files', file);
-            });
-        }
-        
-        try {
-            const response = await fetch(`${API_BASE}/projects/submit`, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                },
-                body: formData
-            });
-            
-            if (response.ok) {
-                showMessage(messageEl, '项目提交成功！', 'success');
-                form.reset();
-                selectedFiles = [];
-                fileListEl.innerHTML = '';
-                loadProjects();
-                
-                setTimeout(() => {
-                    messageEl.classList.remove('show');
-                }, 3000);
-            } else if (response.status === 401) {
-                logout();
-            } else {
-                const data = await response.json();
-                showMessage(messageEl, data.error || '提交失败', 'error');
-            }
-        } catch (error) {
-            console.error('提交项目错误:', error);
-            showMessage(messageEl, '网络错误，请稍后重试', 'error');
-        }
-    });
-}
-
 function logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -573,14 +486,6 @@ function formatDate(dateStr) {
         hour: '2-digit',
         minute: '2-digit'
     });
-}
-
-function formatFileSize(bytes) {
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 }
 
 function getStatusText(status) {

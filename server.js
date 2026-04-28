@@ -54,6 +54,7 @@ let projects = [
         title: '高等数学课程资源建设',
         description: '建设高等数学在线课程资源，包括视频、课件、习题等',
         submitter: '张三',
+        submitterId: null,
         status: 'pending',
         reviewStatus: 'unassigned',
         assignedExpert: null,
@@ -67,6 +68,7 @@ let projects = [
         title: '大学物理实验教学改革',
         description: '改革大学物理实验教学模式，引入虚拟仿真实验',
         submitter: '李四',
+        submitterId: null,
         status: 'pending',
         reviewStatus: 'unassigned',
         assignedExpert: null,
@@ -80,6 +82,7 @@ let projects = [
         title: '英语听说能力提升平台',
         description: '开发在线英语听说练习平台，支持语音评测',
         submitter: '王五',
+        submitterId: null,
         status: 'pending',
         reviewStatus: 'unassigned',
         assignedExpert: null,
@@ -321,6 +324,10 @@ app.put('/api/admin/projects/:id/assign', authenticateToken, requireAdmin, (req,
             return res.status(404).json({ error: '项目不存在' });
         }
         
+        if (project.submitterId && project.submitterId === expertId) {
+            return res.status(400).json({ error: '不能将项目分配给提交该项目的专家' });
+        }
+        
         const expert = users.find(u => u.id === expertId && u.role === 'expert' && u.status === 'approved');
         if (!expert) {
             return res.status(400).json({ error: '专家不存在或未通过审核' });
@@ -442,6 +449,7 @@ app.post('/api/projects/submit', authenticateToken, upload.array('files', 10), (
             title,
             description,
             submitter,
+            submitterId: req.user.id,
             status: 'pending',
             reviewStatus: 'unassigned',
             assignedExpert: null,
